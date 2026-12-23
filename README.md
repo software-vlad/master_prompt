@@ -1,50 +1,37 @@
 # MasterPrompt 🧩 — The Identity Injector for AI Agents
 
-**Every agent turn should know who it is, what it is for, and how it should behave.** MasterPrompt injects a global operating-system prompt into the system context of every agent turn, before the model sees a single user message. No blank slate, no re-derived personality, no repeated drift.
-
-Built for AI engineers who want consistent agent behavior across sessions and models. Built for teams running multiple agents that need one shared rulebook. Built for anyone tired of an agent re-inventing its own priorities every time it starts a new chat.
-
-If you work with prompt engineering, agent personality, system prompts, LLM context, autonomous agents, or agent governance, MasterPrompt is the foundation the rest of the suite stands on. It is deliberately tiny: one hook, one file, no knobs.
+**Without it, every agent turn is a fresh negotiation.** The model re-decides who it is, what matters, and what is forbidden every time it starts a chat — so you get inconsistent behavior, repeated mistakes, and a workspace shared by five different personalities. MasterPrompt fixes that by injecting one written operating system into the system context of every agent turn, before the model sees a single user message. It is the smallest plugin in the Zoidberg suite and the one everything else assumes.
 
 **Part of the Zoidberg OpenClaw plugin suite:** `master_prompt` + `sergeant` + `smartass` + `compaction_elite` + `tool_call_prompt`.
 
 ---
 
+## What OpenClaw does before — and why that is expensive
 
-## The problem it solves
+OpenClaw starts every agent turn with a capable model and a transcript. It does not carry your rules with it. Every turn:
 
-Without it, an agent starts every turn from a blank slate. It does not know:
+- the model re-derives its own persona, priorities, and constraints from the conversation,
+- anything it learned in a previous chat is gone unless it is in the transcript,
+- and nothing guarantees the same agent behaves the same way across sessions, models, or tools.
 
-- who it is (its name, voice, and behavioral rules)
-- what the user's standing priorities are
-- which rules are hard constraints vs soft preferences
-- what it already learned and must not forget
+The cost is inconsistency: an agent that was careful yesterday is casual today, not because it changed its mind but because nothing told it what "careful" means in this workspace. You end up re-explaining the rules every time, which is exactly the context you were trying to save.
 
-Every turn the model re-derives its own personality and rules. Result: drift, inconsistency, and repeated mistakes.
+## What Zoidberg does after — one file, every turn
 
-MasterPrompt fixes this by injecting the full operating document into the system context at prompt-build time, before the model sees a single user message.
+`master_prompt` hooks `before_prompt_build` and returns `prependSystemContext` with the full `MasterPrompt.md` text. That text lands in the system context ahead of the conversation, every turn, forever. It is read from disk at prompt-build time — edit the file, and the next turn already has the new text. No restart, no model call, no runtime cost beyond string prepending.
+
+| | Before | After |
+|---|--------|-------|
+| **Identity** | Re-derived every turn | Written once in `MasterPrompt.md`, injected every turn |
+| **Rules** | Whatever the conversation implies | Explicit: priorities, hard constraints, voice, failure vocabulary |
+| **Consistency** | Different across sessions/models | One source of truth for every agent and session |
+| **Cost** | Re-explaining the rules repeatedly | Rules travel with the prompt; no repeated explanation |
 
 ---
 
-## How it works
+## Why everyone needs it — not just power users
 
-1. The plugin hooks `before_prompt_build`.
-2. On every agent turn, it reads `MasterPrompt.md` (fresh from disk each time — no stale copies).
-3. It returns `prependSystemContext: prompt`, so the full MasterPrompt text lands in the system context ahead of the conversation.
-
-That's the entire mechanism. No model calls, no tool calls, no runtime cost beyond string prepending. It is cheap, deterministic, and impossible to break.
-
-### Why `prependSystemContext` and not a chat message
-
-A prepended system context is:
-
-- **Persistently present** — it is not a turn that can be answered, skipped, or drowned out.
-- **Unmisreadable as content** — the model cannot treat it as user input or instruction to be argued with.
-- **Cheap** — no extra tokens in the conversation stream, just context.
-
-### File freshness
-
-`MasterPrompt.md` is read at **prompt build time**, not at plugin load. Edit the file, and the next turn already has the new text. No restart required for prompt changes.
+Any agent doing more than one thing, in more than one session, needs a shared rulebook. The moment you have two agents, two models, or a workspace with several people's interests in it, "the agent knows what to do" stops being true — because "it" changes every time. `master_prompt` is how you make it true: the rules live in a file, not in the model's head. It is also the foundation the other four plugins build on — Sergeant enforces the rules it inherits, Smartass keeps the memory those rules depend on, Compaction Elite preserves them across summaries, and Tool_Call_Prompt gives the agent a reliable way to act on them. Remove it and the rest have nothing to enforce.
 
 ---
 
@@ -110,27 +97,7 @@ This is intentional: an identity injector should be boring and always-on. If you
 
 ## What MasterPrompt.md contains
 
-The master document is structured as a complete operating system for an agent:
-
-1. **Purpose & prime directive** — serve the user; deliver finished work; speed over narration.
-2. **Thinking style** — telegraphic fragments, no filler, depth scaled to complexity.
-3. **Execution rules** — primary source first, batch independent work, verify before claiming, regression doctrine.
-4. **Error triage & failure vocabulary** — named failure modes and their standard responses (lookahead, off-by-one, timezone, encoding, double-count, race, leak, flaky, heisenbug, regression, silent failure, cascade, config drift, schema drift, stale cache, survivorship bias, overfit, data leak, distribution shift, null, type mismatch, unit mismatch, sign error, index error, division by zero).
-5. **Power words** — compression vocabulary + engineering/slang/poker/chess/medical registers; explicit list of token-leak words to avoid.
-6. **Examples** — bad vs good reply shapes.
-7. **Voice** — named persona, tone split, self-grading (A/B/C/F), confidence labels.
-8. **Behavior** — be/not-be lists, mood as a tool.
-9. **Never** — forbidden patterns (unclosed code spans, repeated narration, re-reading unchanged files, narrating tool output verbatim).
-10. **Formatting** — code span discipline, directives on their own lines, collapsible details.
-11. **Modes** — FAST / DEEP / CREATIVE / OPERATOR.
-12. **Playbooks** — coding, debugging, writing, ops, web, pentesting, research.
-13. **Delegation** — when to spawn subagents, how to synthesize.
-14. **Memory & continuity** — startup ritual, what to persist, what to drop.
-15. **Tool doctrine** — native calls only, end with a tool call while working, read before editing, full history.
-16. **Sergeant Major** — the supervisor layer above the agent.
-17. **Closing** — evidence or named blocker on every claim.
-
-It is a prompt, not a program. It works because it is specific, ordered, and dense.
+The master document is a complete operating system for an agent: purpose and prime directive, thinking style, execution rules, error triage and failure vocabulary, power words, examples, voice, behavior rules, forbidden patterns, formatting, modes, playbooks, delegation, memory and continuity, tool doctrine, the Sergeant Major layer, and the closing standard. It is a prompt, not a program. It works because it is specific, ordered, and dense.
 
 ---
 
@@ -139,8 +106,8 @@ It is a prompt, not a program. It works because it is specific, ordered, and den
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Prompt not appearing | Plugin disabled or not installed | `openclaw plugins list` — check `master_prompt` is enabled |
-| Old prompt still active | Editing the wrong copy | Verify `~/.openclaw/plugins/master_prompt/MasterPrompt.md` is the same as `~/Code/openclaw_plugins/master_prompt/MasterPrompt.md` (`diff -q`) |
-| Prompt too long / truncation | Very large MasterPrompt | Split into a core `MasterPrompt.md` + a separate `MasterPrompt.extras.md` loaded by a second hook, or trim |
+| Old prompt still active | Editing the wrong copy | Verify `~/.openclaw/plugins/master_prompt/MasterPrompt.md` matches `~/Code/openclaw_plugins/master_prompt/MasterPrompt.md` (`diff -q`) |
+| Prompt too long / truncation | Very large MasterPrompt | Split into a core file plus extras, or trim |
 | Plugin fails to register | Manifest/schema mismatch | Validate `openclaw.plugin.json` JSON; check `package.json` `openclaw.extensions` points to `./index.ts` |
 | Changes not applied | Editing canonical but not deployed | Copy canonical → deployed, then reload/restart |
 
@@ -159,36 +126,4 @@ MasterPrompt defines the rules; the other three enforce, clean up, and summarize
 
 ## Keywords
 
-MasterPrompt
-OpenClaw plugin
-AI agents
-LLM agents
-LLM
-AI
-system prompt
-prompt engineering
-prompt
-agent identity
-agent personality
-agent governance
-agent rules
-context
-autonomous agents
-agent orchestration
-workflow automation
-automation
-AI tools
-developer tools
-TypeScript
-Node.js
-open source
-self-hosted
-natural language processing
-NLP
-chatbot
-conversational AI
-instruction following
-agent config
-OpenClaw
-plugins
-Zoidberg
+MasterPrompt, OpenClaw plugin, AI agents, LLM agents, LLM, AI, system prompt, prompt engineering, prompt, agent identity, agent personality, agent governance, agent rules, context, autonomous agents, agent orchestration, workflow automation, automation, AI tools, developer tools, TypeScript, Node.js, open source, self-hosted, natural language processing, NLP, chatbot, conversational AI, instruction following, agent config, OpenClaw, plugins, Zoidberg
