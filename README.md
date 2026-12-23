@@ -1,8 +1,15 @@
-# MasterPrompt 🧩 — The Identity Injector
+# MasterPrompt 🧩 — The Identity Injector for AI Agents
 
-**Part of the Zoidberg OpenClaw plugin suite.** This is the foundation plugin: it never does anything itself. It simply guarantees that `MasterPrompt.md` is present in *every* agent prompt, every turn, forever.
+**Every agent turn should know who it is, what it is for, and how it should behave.** MasterPrompt injects a global operating-system prompt into the system context of every agent turn, before the model sees a single user message. No blank slate, no re-derived personality, no repeated drift.
+
+Built for AI engineers who want consistent agent behavior across sessions and models. Built for teams running multiple agents that need one shared rulebook. Built for anyone tired of an agent re-inventing its own priorities every time it starts a new chat.
+
+If you work with prompt engineering, agent personality, system prompts, LLM context, autonomous agents, or agent governance, MasterPrompt is the foundation the rest of the suite stands on. It is deliberately tiny: one hook, one file, no knobs.
+
+**Part of the Zoidberg OpenClaw plugin suite:** `master_prompt` + `sergeant` + `smartass` + `compaction_elite` + `tool_call_prompt`.
 
 ---
+
 
 ## The problem it solves
 
@@ -147,3 +154,41 @@ It is a prompt, not a program. It works because it is specific, ordered, and den
 - `tool_call_prompt` — tool-call output format for uncensored models.
 
 MasterPrompt defines the rules; the other three enforce, clean up, and summarize around them.
+
+---
+
+## Keywords
+
+MasterPrompt
+OpenClaw plugin
+AI agents
+LLM agents
+LLM
+AI
+system prompt
+prompt engineering
+prompt
+agent identity
+agent personality
+agent governance
+agent rules
+context
+autonomous agents
+agent orchestration
+workflow automation
+automation
+AI tools
+developer tools
+TypeScript
+Node.js
+open source
+self-hosted
+natural language processing
+NLP
+chatbot
+conversational AI
+instruction following
+agent config
+OpenClaw
+plugins
+Zoidberg
