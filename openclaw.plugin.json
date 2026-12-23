@@ -1,0 +1,6 @@
+{
+  "id": "master_prompt",
+  "name": "MasterPrompt",
+  "activation": { "onStartup": true },
+  "configSchema": { "type": "object", "additionalProperties": false }
+}
